@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miss AI — Fibre Optic Hands</title>
+<meta property="og:title" content="Miss AI — Fibre Optic Hands">
+<meta property="og:description" content="Turn your hands into glowing fibre optic constellations. Live AI hand tracking in your browser.">
+<meta property="og:image" content="/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+#wrap{position:relative;width:100vw;height:100vh}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#fx{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+
+/* ── EMAIL GATE ─────────────────────────────────────────────────── */
+#gate{
+  position:absolute;inset:0;z-index:200;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#000;
+}
+.gate-inner{
+  display:flex;flex-direction:column;align-items:center;
+  max-width:420px;width:90%;
+  animation:fadeUp .6s ease both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+.gate-logo{
+  font-size:10px;letter-spacing:.4em;color:rgba(255,255,255,.25);
+  text-transform:uppercase;margin-bottom:48px;
+}
+.gate-visual{
+  width:120px;height:120px;margin-bottom:36px;position:relative;
+}
+.gate-visual svg{width:100%;height:100%}
+
+.gate-title{
+  font-size:28px;font-weight:200;color:#fff;
+  letter-spacing:.06em;text-align:center;margin-bottom:8px;
+  line-height:1.3;
+}
+.gate-sub{
+  font-size:12px;color:rgba(80,220,190,.55);
+  letter-spacing:.18em;text-align:center;margin-bottom:40px;
+}
+.gate-form{
+  display:flex;flex-direction:column;gap:12px;width:100%;
+}
+.gate-input{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:40px;
+  padding:14px 22px;
+  color:#fff;font-size:14px;letter-spacing:.04em;
+  outline:none;transition:border-color .2s;
+  width:100%;
+}
+.gate-input::placeholder{color:rgba(255,255,255,.28)}
+.gate-input:focus{border-color:rgba(0,210,180,.5)}
+.gate-btn{
+  background:transparent;
+  border:1px solid rgba(0,210,180,.55);
+  border-radius:40px;
+  padding:14px 22px;
+  color:rgba(0,220,185,1);
+  font-size:12px;letter-spacing:.2em;
+  text-transform:uppercase;cursor:pointer;
+  transition:all .25s;
+}
+.gate-btn:hover{background:rgba(0,210,180,.08);border-color:rgba(0,210,180,.9);color:#fff}
+.gate-btn:disabled{opacity:.45;cursor:not-allowed}
+.gate-note{
+  font-size:10px;color:rgba(255,255,255,.2);
+  letter-spacing:.1em;text-align:center;margin-top:16px;
+  line-height:1.8;
+}
+.gate-error{
+  font-size:11px;color:rgba(255,100,100,.8);
+  text-align:center;margin-top:4px;min-height:16px;
+  letter-spacing:.06em;
+}
+.gate-success{
+  display:none;flex-direction:column;align-items:center;gap:12px;
+  animation:fadeUp .4s ease both;
+}
+.gate-success-icon{font-size:32px}
+.gate-success-txt{font-size:13px;color:rgba(80,220,190,.8);letter-spacing:.1em;text-align:center}
+.gate-success-btn{
+  margin-top:8px;
+  background:rgba(0,210,180,.12);
+  border:1px solid rgba(0,210,180,.5);
+  border-radius:40px;padding:12px 40px;
+  color:rgba(0,220,185,1);font-size:12px;letter-spacing:.18em;
+  text-transform:uppercase;cursor:pointer;transition:all .25s;
+}
+.gate-success-btn:hover{background:rgba(0,210,180,.2)}
+
+/* ── START SCREEN ───────────────────────────────────────────────── */
+#start{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100}
+.s-logo{font-size:10px;letter-spacing:.35em;color:rgba(255,255,255,.25);margin-bottom:44px;text-transform:uppercase}
+.s-title{font-size:32px;font-weight:200;color:#fff;letter-spacing:.08em;margin-bottom:6px}
+.s-sub{font-size:12px;color:rgba(80,220,190,.55);letter-spacing:.22em;margin-bottom:56px}
+#go{padding:13px 52px;background:transparent;border:1px solid rgba(0,210,180,.5);border-radius:40px;color:rgba(0,220,185,1);font-size:12px;letter-spacing:.18em;cursor:pointer;text-transform:uppercase;transition:all .25s}
+#go:hover{background:rgba(0,210,180,.08);border-color:rgba(0,210,180,.9);color:#fff}
+.s-hint{position:absolute;bottom:36px;font-size:10px;color:rgba(255,255,255,.18);letter-spacing:.1em;text-align:center;padding:0 20px}
+
+/* ── LOADING ────────────────────────────────────────────────────── */
+#load{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:99}
+.ring{width:44px;height:44px;border:1px solid rgba(0,210,180,.15);border-top-color:rgba(0,210,180,.75);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-txt{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:.22em}
+
+/* ── ERROR ──────────────────────────────────────────────────────── */
+#err{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:100}
+.err-t{font-size:15px;color:rgba(255,90,90,.85);margin-bottom:10px;letter-spacing:.08em}
+.err-s{font-size:11px;color:rgba(255,255,255,.28);letter-spacing:.07em;text-align:center;line-height:2;max-width:300px}
+
+/* ── LIVE UI ────────────────────────────────────────────────────── */
+#top{position:absolute;top:0;left:0;right:0;padding:18px 22px;display:none;align-items:center;justify-content:space-between;z-index:50;pointer-events:none}
+.lbl{font-size:9px;letter-spacing:.28em;color:rgba(255,255,255,.22);text-transform:uppercase}
+#gd{font-size:11px;letter-spacing:.15em;color:rgba(80,220,190,.65);text-transform:uppercase;min-width:110px;text-align:center;transition:opacity .3s}
+
+/* ── PALETTE ────────────────────────────────────────────────────── */
+#pals{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:none;gap:12px;z-index:50;align-items:center}
+.pb{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.14);cursor:pointer;transition:all .2s;position:relative}
+.pb.on{border-color:rgba(255,255,255,.75);transform:scale(1.18)}
+.pb::after{content:attr(data-l);position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:8px;color:rgba(255,255,255,.28);letter-spacing:.08em;white-space:nowrap}
+#pt{background:radial-gradient(circle,#00ffcc,#0088aa)}
+#pp{background:radial-gradient(circle,#ee88ff,#6633cc)}
+#pf{background:radial-gradient(circle,#ffee44,#ff4400)}
+#pw{background:radial-gradient(circle,#ffffff,#aaccff)}
+#pr{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+
+/* ── SHARE BTN ──────────────────────────────────────────────────── */
+#share-btn{
+  position:absolute;bottom:26px;right:22px;z-index:50;display:none;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+  border-radius:20px;padding:7px 16px;color:rgba(255,255,255,.6);
+  font-size:10px;letter-spacing:.15em;cursor:pointer;transition:all .2s;
+  text-transform:uppercase;
+}
+#share-btn:hover{background:rgba(255,255,255,.15);color:#fff}
+
+#fps{position:absolute;top:18px;right:22px;font-size:9px;color:rgba(255,255,255,.18);letter-spacing:.1em;display:none;z-index:60;pointer-events:none}
+#mark{position:absolute;bottom:26px;left:22px;font-size:9px;letter-spacing:.22em;color:rgba(255,255,255,.1);display:none;z-index:50}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <video id="vid" autoplay playsinline muted></video>
+  <canvas id="fx"></canvas>
+
+  <!-- EMAIL GATE -->
+  <div id="gate">
+    <div class="gate-inner">
+      <div class="gate-logo">Miss AI</div>
+
+      <!-- Animated SVG hand constellation preview -->
+      <div class="gate-visual">
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="g1" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#00ffcc" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#00ffcc" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="g2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- threads -->
+          <line x1="60" y1="100" x2="30" y2="20" stroke="#00ffcc" stroke-width="0.6" stroke-opacity="0.5"/>
+          <line x1="60" y1="100" x2="45" y2="15" stroke="#40ffe0" stroke-width="0.6" stroke-opacity="0.5"/>
+          <line x1="60" y1="100" x2="60" y2="12" stroke="#80ffee" stroke-width="0.6" stroke-opacity="0.5"/>
+          <line x1="60" y1="100" x2="75" y2="15" stroke="#40ffe0" stroke-width="0.6" stroke-opacity="0.5"/>
+          <line x1="60" y1="100" x2="90" y2="20" stroke="#00ffcc" stroke-width="0.6" stroke-opacity="0.5"/>
+          <!-- cross threads -->
+          <line x1="30" y1="20" x2="90" y2="20" stroke="#00ffcc" stroke-width="0.4" stroke-opacity="0.25"/>
+          <line x1="30" y1="20" x2="60" y2="12" stroke="#00ffcc" stroke-width="0.4" stroke-opacity="0.2"/>
+          <line x1="90" y1="20" x2="60" y2="12" stroke="#00ffcc" stroke-width="0.4" stroke-opacity="0.2"/>
+          <line x1="45" y1="15" x2="75" y2="15" stroke="#40ffe0" stroke-width="0.4" stroke-opacity="0.2"/>
+          <!-- glow dots - tips -->
+          <circle cx="30" cy="20" r="5" fill="url(#g1)"><animate attributeName="r" values="4;7;4" dur="2.1s" repeatCount="indefinite"/></circle>
+          <circle cx="45" cy="15" r="5" fill="url(#g1)"><animate attributeName="r" values="5;8;5" dur="1.8s" repeatCount="indefinite"/></circle>
+          <circle cx="60" cy="12" r="5" fill="url(#g1)"><animate attributeName="r" values="4;7;4" dur="2.3s" repeatCount="indefinite"/></circle>
+          <circle cx="75" cy="15" r="5" fill="url(#g1)"><animate attributeName="r" values="5;8;5" dur="1.9s" repeatCount="indefinite"/></circle>
+          <circle cx="90" cy="20" r="5" fill="url(#g1)"><animate attributeName="r" values="4;6;4" dur="2.0s" repeatCount="indefinite"/></circle>
+          <!-- core dots -->
+          <circle cx="30" cy="20" r="2.5" fill="#00ffcc" opacity="0.95"/>
+          <circle cx="45" cy="15" r="2.5" fill="#40ffe0" opacity="0.95"/>
+          <circle cx="60" cy="12" r="2.8" fill="#80ffee" opacity="1"/>
+          <circle cx="75" cy="15" r="2.5" fill="#40ffe0" opacity="0.95"/>
+          <circle cx="90" cy="20" r="2.5" fill="#00ffcc" opacity="0.95"/>
+          <!-- wrist -->
+          <circle cx="60" cy="100" r="8" fill="url(#g1)" opacity="0.6"/>
+          <circle cx="60" cy="100" r="4" fill="#00ccaa" opacity="0.8"/>
+          <!-- knuckles -->
+          <circle cx="42" cy="60" r="2" fill="#00e8bb" opacity="0.6"/>
+          <circle cx="53" cy="52" r="2" fill="#20eec8" opacity="0.6"/>
+          <circle cx="67" cy="52" r="2" fill="#20eec8" opacity="0.6"/>
+          <circle cx="78" cy="58" r="2" fill="#00e8bb" opacity="0.6"/>
+        </svg>
+      </div>
+
+      <div class="gate-title">Fibre Optic Hands</div>
+      <div class="gate-sub">AI hand constellation · live in your browser</div>
+
+      <!-- Form -->
+      <div class="gate-form" id="gate-form">
+        <input class="gate-input" id="gate-name" type="text" placeholder="Your first name" autocomplete="given-name"/>
+        <input class="gate-input" id="gate-email" type="email" placeholder="Your email address" autocomplete="email"/>
+        <button class="gate-btn" id="gate-submit">Unlock the experience →</button>
+        <div class="gate-error" id="gate-error"></div>
+        <div class="gate-note">
+          No spam. I'll only send you new Miss AI tools and prompts.<br>
+          By continuing you agree to receive emails from Miss AI.
+        </div>
+      </div>
+
+      <!-- Success state -->
+      <div class="gate-success" id="gate-success">
+        <div class="gate-success-icon">✦</div>
+        <div class="gate-success-txt">You're in. Let's glow.</div>
+        <button class="gate-success-btn" id="gate-enter">Activate your hands →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- START -->
+  <div id="start">
+    <div class="s-logo">Miss AI</div>
+    <div class="s-title">Fibre Optic Hands</div>
+    <div class="s-sub">hand constellation · live</div>
+    <button id="go">Activate Camera</button>
+    <div class="s-hint">press F for fullscreen &nbsp;·&nbsp; keys 1–5 to switch colours</div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="load"><div class="ring"></div><div class="load-txt">loading hand AI…</div></div>
+
+  <!-- ERROR -->
+  <div id="err">
+    <div class="err-t">Camera access denied</div>
+    <div class="err-s">Chrome → Settings → Privacy → Camera<br>Allow this page, then reload.</div>
+  </div>
+
+  <!-- LIVE UI -->
+  <div id="top"><div class="lbl">Miss AI</div><div id="gd"></div><div class="lbl">fibre optic</div></div>
+
+  <!-- PALETTE -->
+  <div id="pals">
+    <div class="pb on" id="pt" data-pal="teal"    data-l="teal"></div>
+    <div class="pb"    id="pp" data-pal="purple"  data-l="purple"></div>
+    <div class="pb"    id="pf" data-pal="fire"    data-l="fire"></div>
+    <div class="pb"    id="pw" data-pal="white"   data-l="ice"></div>
+    <div class="pb"    id="pr" data-pal="rainbow" data-l="rainbow"></div>
+  </div>
+
+  <button id="share-btn">Share this ↗</button>
+  <div id="fps"></div>
+  <div id="mark">MISS AI</div>
+</div>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- MediaPipe -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+
+<script>
+// ── CONFIG — replace with your real values ────────────────────────────────────
+const SUPABASE_URL  = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON = 'YOUR_SUPABASE_ANON_KEY';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+// ── ELEMENTS ──────────────────────────────────────────────────────────────────
+const vid=document.getElementById('vid'),fx=document.getElementById('fx'),ctx=fx.getContext('2d');
+const gateEl=document.getElementById('gate');
+const gateForm=document.getElementById('gate-form');
+const gateSuccess=document.getElementById('gate-success');
+const gateError=document.getElementById('gate-error');
+const gateSubmit=document.getElementById('gate-submit');
+const gateEnter=document.getElementById('gate-enter');
+const startEl=document.getElementById('start');
+const loadEl=document.getElementById('load');
+const errEl=document.getElementById('err');
+const topEl=document.getElementById('top');
+const palsEl=document.getElementById('pals');
+const markEl=document.getElementById('mark');
+const fpsEl=document.getElementById('fps');
+const shareBtn=document.getElementById('share-btn');
+const gdEl=document.getElementById('gd');
+const goBtn=document.getElementById('go');
+
+// ── EMAIL GATE LOGIC ──────────────────────────────────────────────────────────
+// Check if already unlocked this session
+if (sessionStorage.getItem('missai_unlocked')) {
+  gateEl.style.display = 'none';
+  startEl.style.display = 'flex';
+}
+
+function isValidEmail(e) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+}
+
+gateSubmit.addEventListener('click', async () => {
+  const name  = document.getElementById('gate-name').value.trim();
+  const email = document.getElementById('gate-email').value.trim();
+  gateError.textContent = '';
+
+  if (!email || !isValidEmail(email)) {
+    gateError.textContent = 'Please enter a valid email address.';
+    return;
+  }
+
+  gateSubmit.disabled = true;
+  gateSubmit.textContent = 'Saving…';
+
+  try {
+    const { error } = await sb.from('missai_subscribers').insert([{
+      name:       name || null,
+      email:      email,
+      source:     'fibre-optic-hands',
+      created_at: new Date().toISOString()
+    }]);
+
+    if (error && error.code !== '23505') {
+      // 23505 = duplicate key (email already exists) — still let them in
+      throw error;
+    }
+
+    // Success
+    gateForm.style.display = 'none';
+    gateSuccess.style.display = 'flex';
+    sessionStorage.setItem('missai_unlocked', '1');
+    sessionStorage.setItem('missai_name', name);
+
+  } catch(e) {
+    console.error('Supabase error:', e);
+    gateError.textContent = 'Something went wrong. Please try again.';
+    gateSubmit.disabled = false;
+    gateSubmit.textContent = 'Unlock the experience →';
+  }
+});
+
+// Allow enter key on inputs
+[document.getElementById('gate-name'), document.getElementById('gate-email')]
+  .forEach(el => el.addEventListener('keydown', e => {
+    if (e.key === 'Enter') gateSubmit.click();
+  }));
+
+gateEnter.addEventListener('click', () => {
+  gateEl.style.display = 'none';
+  startEl.style.display = 'flex';
+});
+
+// ── SHARE BUTTON ──────────────────────────────────────────────────────────────
+shareBtn.addEventListener('click', async () => {
+  const url  = window.location.href;
+  const text = 'I just turned my hands into fibre optic constellations with AI 🤍 Try it:';
+  if (navigator.share) {
+    await navigator.share({ title: 'Miss AI — Fibre Optic Hands', text, url });
+  } else {
+    await navigator.clipboard.writeText(url);
+    shareBtn.textContent = 'Link copied ✓';
+    setTimeout(() => { shareBtn.textContent = 'Share this ↗'; }, 2000);
+  }
+});
+
+// ── PALETTES ──────────────────────────────────────────────────────────────────
+const PAL={
+  teal:  [[0,200,155],[40,235,205],[240,255,220]],
+  purple:[[150,70,255],[205,125,255],[255,225,255]],
+  fire:  [[255,55,0],[255,155,20],[255,255,90]],
+  white: [[120,170,255],[195,215,255],[255,255,255]],
+  rainbow:null
+};
+let pal='teal',hue=0,frame=0,sparks=[],running=false,rawHands=[];
+const SM=[null,null];
+const SF=0.25;
+
+function applySmooth(hi,raw){
+  if(!SM[hi]){SM[hi]=raw.map(p=>({x:p.x,y:p.y}));return SM[hi];}
+  const s=SM[hi];
+  for(let i=0;i<raw.length;i++){s[i].x+=(raw[i].x-s[i].x)*SF;s[i].y+=(raw[i].y-s[i].y)*SF;}
+  return s;
+}
+
+function c(i,a){
+  const t=i/20;
+  if(pal==='rainbow')return`hsla(${(hue+i*18)%360},100%,72%,${a})`;
+  const p=PAL[pal];let r,g,b;
+  if(t<.5){const s=t*2;r=p[0][0]+(p[1][0]-p[0][0])*s;g=p[0][1]+(p[1][1]-p[0][1])*s;b=p[0][2]+(p[1][2]-p[0][2])*s;}
+  else{const s=(t-.5)*2;r=p[1][0]+(p[2][0]-p[1][0])*s;g=p[1][1]+(p[2][1]-p[1][1])*s;b=p[1][2]+(p[2][2]-p[1][2])*s;}
+  return`rgba(${r|0},${g|0},${b|0},${a})`;
+}
+
+const CONN=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const TIPS=[4,8,12,16,20];
+const TP=[];
+for(let i=0;i<TIPS.length;i++)for(let j=i+1;j<TIPS.length;j++)TP.push([TIPS[i],TIPS[j]]);
+
+function drawHand(lm,W,H,hi){
+  const pts=lm.map(p=>({x:p.x*W,y:p.y*H}));
+  const ho=hi*140;
+  ctx.lineCap='round';
+  CONN.forEach(([a,b])=>{
+    const pa=pts[a],pb=pts[b];
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
+    ctx.strokeStyle=pal==='rainbow'?`hsla(${(hue+ho+(a+b)*9)%360},100%,65%,.07)`:c(Math.floor((a+b)/2),.08);
+    ctx.lineWidth=7;ctx.stroke();
+    const g=ctx.createLinearGradient(pa.x,pa.y,pb.x,pb.y);
+    g.addColorStop(0,pal==='rainbow'?`hsla(${(hue+ho+a*18)%360},100%,70%,.65)`:c(a,.65));
+    g.addColorStop(1,pal==='rainbow'?`hsla(${(hue+ho+b*18)%360},100%,70%,.65)`:c(b,.65));
+    ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);
+    ctx.strokeStyle=g;ctx.lineWidth=1.3;ctx.stroke();
+  });
+  TP.forEach(([a,b])=>{
+    const pa=pts[a],pb=pts[b],d=Math.hypot(pa.x-pb.x,pa.y-pb.y),mx=W*.62;
+    if(d>mx)return;
+    const al=Math.pow(1-d/mx,1.6)*.58;
+    const st=d<W*.12?3:2;
+    for(let s=0;s<st;s++){
+      const off=(s-(st-1)/2)*1.4,nx=-(pb.y-pa.y)/d*off,ny=(pb.x-pa.x)/d*off;
+      const g=ctx.createLinearGradient(pa.x,pa.y,pb.x,pb.y);
+      g.addColorStop(0,pal==='rainbow'?`hsla(${(hue+ho+a*18)%360},100%,75%,${al})`:c(a,al));
+      g.addColorStop(.5,pal==='rainbow'?`hsla(${(hue+ho+170)%360},100%,80%,${al*.6})`:c(10,al*.6));
+      g.addColorStop(1,pal==='rainbow'?`hsla(${(hue+ho+b*18)%360},100%,75%,${al})`:c(b,al));
+      ctx.beginPath();ctx.moveTo(pa.x+nx,pa.y+ny);ctx.lineTo(pb.x+nx,pb.y+ny);
+      ctx.strokeStyle=g;ctx.lineWidth=(st===3&&s===1)?1.0:.65;ctx.stroke();
+    }
+  });
+  pts.forEach((p,i)=>{
+    const isTip=TIPS.includes(i),isW=i===0;
+    const pulse=isTip?0.78+0.22*Math.sin(frame*.1+i*.65+hi*2.3):1;
+    const cr=isW?5.5:isTip?5.2:2.8,gr=cr*(isTip?4.2:2.6)*pulse;
+    const col=pal==='rainbow'?`hsla(${(hue+ho+i*18)%360},100%,75%,`:null;
+    const grd=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,gr);
+    grd.addColorStop(0,col?col+(isTip?'.88)':'.62)'):c(i,isTip?.88:.62));
+    grd.addColorStop(.35,col?col+'.15)':c(i,.15));
+    grd.addColorStop(1,col?col+'0)':c(i,0));
+    ctx.beginPath();ctx.arc(p.x,p.y,gr,0,Math.PI*2);ctx.fillStyle=grd;ctx.fill();
+    ctx.beginPath();ctx.arc(p.x,p.y,cr*pulse,0,Math.PI*2);
+    ctx.fillStyle=col?`hsla(${(hue+ho+i*18)%360},100%,88%,${isTip?1:.85})`:c(i,isTip?1:.88);
+    ctx.fill();
+    if(isTip){
+      for(let k=0;k<5;k++){
+        if(Math.random()>.45)continue;
+        const ang=Math.random()*Math.PI*2,len=6+Math.random()*16;
+        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.cos(ang)*len,p.y+Math.sin(ang)*len);
+        ctx.strokeStyle=col?`hsla(${(hue+ho+i*18)%360},100%,80%,${.15+Math.random()*.3})`:c(i,.15+Math.random()*.3);
+        ctx.lineWidth=.55;ctx.stroke();
+      }
+      if(Math.random()>.55&&sparks.length<280){
+        sparks.push({x:p.x,y:p.y,vx:(Math.random()-.5)*2.8,vy:-1.8-Math.random()*2.8,
+          life:1,decay:.022+Math.random()*.028,sz:1.3+Math.random()*1.6,h:(hue+ho+i*18)%360,li:i});
+      }
+    }
+  });
+}
+
+function drawBridge(lm1,lm2,W,H){
+  const t1=TIPS.map(i=>({x:lm1[i].x*W,y:lm1[i].y*H,i}));
+  const t2=TIPS.map(i=>({x:lm2[i].x*W,y:lm2[i].y*H,i}));
+  t1.forEach(a=>t2.forEach(b=>{
+    const d=Math.hypot(a.x-b.x,a.y-b.y),mx=W*.78;
+    if(d>mx)return;
+    const al=Math.pow(1-d/mx,2)*.7;
+    const st=d<W*.18?3:2;
+    for(let s=0;s<st;s++){
+      const off=(s-(st-1)/2)*1.6,nx=-(b.y-a.y)/d*off,ny=(b.x-a.x)/d*off;
+      const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);
+      g.addColorStop(0,pal==='rainbow'?`hsla(${(hue+a.i*18)%360},100%,74%,${al})`:c(a.i,al));
+      g.addColorStop(.5,`rgba(255,255,255,${al*.3})`);
+      g.addColorStop(1,pal==='rainbow'?`hsla(${(hue+140+b.i*18)%360},100%,74%,${al})`:c(b.i,al));
+      ctx.beginPath();ctx.moveTo(a.x+nx,a.y+ny);ctx.lineTo(b.x+nx,b.y+ny);
+      ctx.strokeStyle=g;ctx.lineWidth=(st===3&&s===1)?1.05:.65;ctx.stroke();
+    }
+  }));
+}
+
+function tickSparks(){
+  sparks=sparks.filter(s=>s.life>.03);
+  sparks.forEach(s=>{
+    s.x+=s.vx;s.y+=s.vy;s.vy+=.045;s.vx*=.97;s.life-=s.decay;
+    ctx.beginPath();ctx.arc(s.x,s.y,s.sz*s.life,0,Math.PI*2);
+    ctx.fillStyle=pal==='rainbow'?`hsla(${(s.h+frame*.8)%360},100%,76%,${s.life*.65})`:c(s.li,s.life*.65);
+    ctx.fill();
+  });
+}
+
+function gesture(lm){
+  const tips=[4,8,12,16,20],bases=[2,6,10,14,18];
+  const up=tips.map((t,i)=>i===0?lm[t].x<lm[bases[i]].x:lm[t].y<lm[bases[i]].y);
+  const n=up.filter(Boolean).length,sp=Math.hypot(lm[4].x-lm[20].x,lm[4].y-lm[20].y);
+  if(n===0)return'fist';
+  if(n===5&&sp>.28)return'open · spread';
+  if(n===5)return'open hand';
+  if(!up[0]&&up[1]&&!up[2]&&!up[3]&&!up[4])return'pointing';
+  if(!up[0]&&up[1]&&up[2]&&!up[3]&&!up[4])return'peace';
+  if(up[0]&&!up[1]&&!up[2]&&!up[3]&&up[4])return'rock on';
+  if(up[0]&&!up[1]&&!up[2]&&!up[3]&&!up[4])return'thumbs up';
+  return n>=3?`${n} fingers`:'';
+}
+let gt=null;
+function showG(txt){gdEl.textContent=txt;gdEl.style.opacity='1';clearTimeout(gt);gt=setTimeout(()=>{gdEl.style.opacity='0';},1400);}
+let fpsF=0,fpsT=performance.now();
+
+function render(){
+  if(!running)return;
+  requestAnimationFrame(render);
+  frame++;hue=(hue+.65)%360;
+  fpsF++;const n=performance.now();
+  if(n-fpsT>1000){fpsEl.textContent=`${fpsF} fps`;fpsF=0;fpsT=n;}
+  if(vid.videoWidth&&vid.videoWidth!==fx.width){fx.width=vid.videoWidth;fx.height=vid.videoHeight;}
+  const W=fx.width||window.innerWidth,H=fx.height||window.innerHeight;
+  ctx.clearRect(0,0,W,H);
+  const hands=rawHands.map((lm,hi)=>applySmooth(hi,lm));
+  if(rawHands.length<2)SM[1]=null;
+  if(rawHands.length<1)SM[0]=null;
+  if(hands.length>=2)drawBridge(hands[0],hands[1],W,H);
+  hands.forEach((lm,hi)=>drawHand(lm,W,H,hi));
+  tickSparks();
+}
+
+goBtn.addEventListener('click',async()=>{
+  startEl.style.display='none';loadEl.style.display='flex';
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}}});}
+  catch(e){loadEl.style.display='none';errEl.style.display='flex';return;}
+  vid.srcObject=stream;await vid.play();
+  fx.width=vid.videoWidth||1280;fx.height=vid.videoHeight||720;
+  const hands=new Hands({locateFile:f=>`https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}`});
+  hands.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.65,minTrackingConfidence:.55});
+  hands.onResults(r=>{
+    rawHands=r.multiHandLandmarks||[];
+    if(rawHands.length>0)showG(gesture(rawHands[0]));else showG('');
+  });
+  new Camera(vid,{onFrame:async()=>{await hands.send({image:vid});},width:640,height:480}).start();
+  loadEl.style.display='none';
+  topEl.style.display='flex';palsEl.style.display='flex';
+  markEl.style.display='block';fpsEl.style.display='block';
+  shareBtn.style.display='block';
+  running=true;render();
+});
+
+document.querySelectorAll('.pb').forEach(b=>{
+  b.addEventListener('click',()=>{
+    pal=b.dataset.pal;SM[0]=SM[1]=null;
+    document.querySelectorAll('.pb').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+  });
+});
+
+const pm={'1':'teal','2':'purple','3':'fire','4':'white','5':'rainbow'};
+document.addEventListener('keydown',e=>{
+  if(pm[e.key]){pal=pm[e.key];SM[0]=SM[1]=null;document.querySelectorAll('.pb').forEach(b=>b.classList.toggle('on',b.dataset.pal===pal));}
+  if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+});
+window.addEventListener('resize',()=>{if(vid.videoWidth){fx.width=vid.videoWidth;fx.height=vid.videoHeight;}});
+</script>
+</body>
+</html>
