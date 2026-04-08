@@ -120,11 +120,7 @@ html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'He
         <div class="gnote">No spam ever. I'll only send you new Miss AI tools and prompts.<br>By continuing you agree to receive emails from Miss AI.</div>
       </div>
 
-      <div class="gok" id="gok">
-        <div style="font-size:30px;color:rgba(0,220,185,.8)">✦</div>
-        <div class="gok-txt">You're in. Let's make music.</div>
-        <button class="gok-btn" id="genter">Activate your hands →</button>
-      </div>
+      <div class="gok" id="gok"></div>
     </div>
   </div>
 
@@ -231,9 +227,8 @@ document.getElementById('gsub').addEventListener('click', async () => {
   const result = await saveEmail(name, email);
 
   if (result.ok) {
-    document.getElementById('gform').style.display = 'none';
-    document.getElementById('gok').style.display   = 'flex';
     sessionStorage.setItem('missai_ok', '1');
+    enterApp();
   } else {
     errEl.textContent = 'Connection error. Please try again.';
     btn.disabled = false;
