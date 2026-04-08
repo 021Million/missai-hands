@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Build Fibre Optic Hands — Miss AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:rgba(255,255,255,.85);font-family:'Helvetica Neue',sans-serif;min-height:100vh;padding:0 0 80px}
+
+.nav{display:flex;align-items:center;justify-content:space-between;padding:24px 40px;border-bottom:1px solid rgba(255,255,255,.06)}
+.nav-logo{font-size:10px;letter-spacing:.35em;color:rgba(255,255,255,.3);text-transform:uppercase;text-decoration:none}
+.nav-logo:hover{color:rgba(255,255,255,.7)}
+.nav-try{padding:8px 20px;border:1px solid rgba(0,210,180,.4);border-radius:30px;color:rgba(0,220,185,.8);font-size:10px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;transition:all .2s}
+.nav-try:hover{background:rgba(0,210,180,.08);color:#fff}
+
+.hero{max-width:720px;margin:0 auto;padding:64px 40px 48px}
+.tag{font-size:9px;letter-spacing:.3em;color:rgba(0,220,185,.5);text-transform:uppercase;margin-bottom:16px}
+h1{font-size:36px;font-weight:200;letter-spacing:.04em;line-height:1.25;margin-bottom:16px}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.4);line-height:1.8;max-width:560px}
+
+.content{max-width:720px;margin:0 auto;padding:0 40px}
+
+/* PROMPT BOX */
+.prompt-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;margin:40px 0;overflow:hidden}
+.prompt-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
+.prompt-label{font-size:9px;letter-spacing:.25em;color:rgba(255,255,255,.3);text-transform:uppercase}
+.copy-btn{font-size:10px;letter-spacing:.12em;color:rgba(0,220,185,.7);cursor:pointer;background:transparent;border:1px solid rgba(0,210,180,.3);border-radius:20px;padding:5px 14px;transition:all .2s;text-transform:uppercase}
+.copy-btn:hover{background:rgba(0,210,180,.08);color:#fff}
+.prompt-body{padding:20px;font-size:13px;line-height:1.85;color:rgba(255,255,255,.7);white-space:pre-wrap;font-family:'Helvetica Neue',sans-serif}
+
+/* STEPS */
+.step{display:flex;gap:24px;margin:32px 0;align-items:flex-start}
+.step-num{min-width:36px;height:36px;border-radius:50%;border:1px solid rgba(0,210,180,.3);display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(0,220,185,.7);flex-shrink:0;margin-top:2px}
+.step-body h3{font-size:15px;font-weight:400;color:rgba(255,255,255,.9);margin-bottom:6px;letter-spacing:.02em}
+.step-body p{font-size:13px;color:rgba(255,255,255,.45);line-height:1.85}
+.step-body code{font-size:12px;background:rgba(255,255,255,.06);border-radius:4px;padding:1px 6px;font-family:monospace;color:rgba(0,220,185,.8)}
+
+h2{font-size:18px;font-weight:300;letter-spacing:.06em;color:rgba(255,255,255,.9);margin:52px 0 24px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06)}
+
+.what-box{background:rgba(0,210,180,.04);border:1px solid rgba(0,210,180,.12);border-radius:10px;padding:20px 24px;margin:24px 0}
+.what-box p{font-size:13px;color:rgba(255,255,255,.55);line-height:1.9}
+.what-box strong{color:rgba(0,220,185,.8);font-weight:400}
+
+.gesture-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}
+.gesture-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:14px 16px}
+.gesture-card .g-icon{font-size:20px;margin-bottom:6px}
+.gesture-card h4{font-size:12px;color:rgba(255,255,255,.8);font-weight:400;margin-bottom:4px}
+.gesture-card p{font-size:11px;color:rgba(255,255,255,.35);line-height:1.7}
+
+.share-strip{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:20px 24px;margin:40px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.share-strip p{font-size:13px;color:rgba(255,255,255,.45);line-height:1.7}
+.share-strip a{padding:9px 24px;border:1px solid rgba(0,210,180,.4);border-radius:30px;color:rgba(0,220,185,.8);font-size:10px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:all .2s}
+.share-strip a:hover{background:rgba(0,210,180,.08)}
+
+.footer{max-width:720px;margin:0 auto;padding:32px 40px 0;border-top:1px solid rgba(255,255,255,.05)}
+.footer p{font-size:11px;color:rgba(255,255,255,.18);line-height:1.8}
+
+@media(max-width:600px){
+  .nav{padding:18px 20px}
+  .hero{padding:44px 20px 36px}
+  .content{padding:0 20px}
+  h1{font-size:26px}
+  .gesture-grid{grid-template-columns:1fr}
+  .share-strip{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/">← Miss AI</a>
+  <a class="nav-try" href="/">Try it live →</a>
+</nav>
+
+<div class="hero">
+  <div class="tag">Build with Claude · 1 prompt</div>
+  <h1>How to build Fibre Optic Hands yourself</h1>
+  <p class="hero-sub">The exact prompt I used to build this. Paste it into Claude, download the HTML file it generates, open in Chrome. Takes about 3 minutes.</p>
+</div>
+
+<div class="content">
+
+  <h2>The Claude prompt</h2>
+  <p style="font-size:13px;color:rgba(255,255,255,.4);line-height:1.8;margin-bottom:4px">Copy this entire prompt and paste it into claude.ai. Claude will generate a complete HTML file.</p>
+
+  <div class="prompt-box">
+    <div class="prompt-header">
+      <span class="prompt-label">Paste into claude.ai</span>
+      <button class="copy-btn" id="copy-btn">Copy prompt</button>
+    </div>
+    <div class="prompt-body" id="the-prompt">Build me a single standalone HTML file — no frameworks, no install, just open in Chrome.
+
+The app accesses the webcam and uses MediaPipe Hands (loaded from cdn.jsdelivr.net, modelComplexity 0) to track up to 2 hands in real time. Mirror the webcam feed horizontally. Draw on a canvas overlay (also mirrored) so it aligns.
+
+Apply exponential smoothing (factor 0.22) to all 21 landmarks per hand so movement is fluid, not sticky.
+
+VISUALS — draw on every hand:
+- Glowing gradient bone connections between all 21 landmarks (glow pass + core line)
+- Multi-strand fibre optic threads between every fingertip pair (landmarks 4,8,12,16,20) — 2 or 3 parallel strands depending on distance, fading in as fingers get closer
+- Radial glow halos on each landmark dot, pulsing on fingertips
+- Random spark streaks from fingertips
+- Ambient floating particles spawned from fingertips with gentle gravity
+- When 2 hands detected, draw glowing bridge threads between fingertip pairs of both hands
+
+COLOUR PALETTES — teal (default), purple, fire, ice white, rainbow. Clickable dot buttons at the bottom. Keyboard shortcuts 1-5.
+
+MUSIC — use Web Audio API:
+- Open hand (palm facing camera, fingers spread) = high volume
+- Closed fist = silence (volume fades smoothly)
+- Hand spread width controls BPM (narrow = 60bpm slow, wide = 200bpm fast)
+- Different gestures trigger different instrument sounds:
+  - Peace sign = pad (sine wave)
+  - One finger point = lead (square wave)
+  - Rock on (thumb + pinky) = bass (sawtooth)
+  - Thumbs up = piano (sine)
+  - Default = synth (triangle)
+- Play a pentatonic scale beat using the current instrument and BPM
+- Fingertip glow pulses in sync with the beat
+- Volume and BPM shown in a minimal HUD overlay
+
+GESTURE LABELS — show current gesture name at the top center (fades after 1.8s)
+
+LAUNCH SCREEN — dark screen with animated SVG hand constellation and "Activate Camera + Sound" button
+
+PERFORMANCE — send 640x480 frames to MediaPipe (not full HD) for fast inference. Display stays full HD. Show FPS counter top left.
+
+Press F for fullscreen. No external libraries except MediaPipe from jsdelivr.</div>
+  </div>
+
+  <h2>What each gesture does</h2>
+
+  <div class="gesture-grid">
+    <div class="gesture-card">
+      <div class="g-icon">✋</div>
+      <h4>Open hand</h4>
+      <p>Volume increases as hand opens. Wide spread = max volume.</p>
+    </div>
+    <div class="gesture-card">
+      <div class="g-icon">✊</div>
+      <h4>Closed fist</h4>
+      <p>Volume fades to silence. Music stops smoothly.</p>
+    </div>
+    <div class="gesture-card">
+      <div class="g-icon">↔</div>
+      <h4>Hand spread width</h4>
+      <p>Controls BPM. Fingers close together = 60bpm. Wide apart = 200bpm.</p>
+    </div>
+    <div class="gesture-card">
+      <div class="g-icon">✌️</div>
+      <h4>Peace sign</h4>
+      <p>Switches to pad sound (warm sine wave).</p>
+    </div>
+    <div class="gesture-card">
+      <div class="g-icon">☝️</div>
+      <h4>One finger point</h4>
+      <p>Switches to lead synth (square wave, bright).</p>
+    </div>
+    <div class="gesture-card">
+      <div class="g-icon">🤘</div>
+      <h4>Rock on</h4>
+      <p>Switches to bass (sawtooth wave, deep).</p>
+    </div>
+    <div class="gesture-card">
+      <div class="g-icon">👍</div>
+      <h4>Thumbs up</h4>
+      <p>Switches to piano (sine, softer attack).</p>
+    </div>
+    <div class="gesture-card">
+      <div class="g-icon">🤲</div>
+      <h4>Two hands together</h4>
+      <p>Glowing bridge threads appear between fingertips. Left = BPM, right = volume.</p>
+    </div>
+  </div>
+
+  <h2>Step-by-step to deploy it live</h2>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h3>Paste the prompt into Claude</h3>
+      <p>Go to <code>claude.ai</code>, paste the prompt above, hit enter. Claude generates a complete HTML file. Download it.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h3>Open in Chrome and test</h3>
+      <p>Double-click the downloaded <code>index.html</code> to open it in Chrome. Click "Activate Camera + Sound", allow camera access, and show your hands.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h3>Create a GitHub repo</h3>
+      <p>Go to <code>github.com</code> → New repository → name it <code>fibre-optic-hands</code> → Public → Create. Then click "uploading an existing file" and drag your <code>index.html</code> in. Commit.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h3>Deploy on Vercel</h3>
+      <p>Go to <code>vercel.com/new</code> → Import your GitHub repo → leave all settings default → click Deploy. Your live URL is ready in 30 seconds.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <h3>Add email capture (optional)</h3>
+      <p>Create a free project at <code>supabase.com</code>. Create a table called <code>missai_subscribers</code> with columns: name, email, source, created_at. Add your Supabase URL and publishable key to the HTML. Every visitor who unlocks the app gets saved to your database automatically.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">6</div>
+    <div class="step-body">
+      <h3>Film your reel</h3>
+      <p>Open the app fullscreen. Record with OBS or Mac screen recorder (Cmd+Shift+5). Film your hands doing different gestures — open/close, peace sign, rock on. Edit in CapCut, add your music underneath, post with the caption: <code>Comment "PROMPT" and I'll send you exactly what I typed into Claude to build this 👇</code></p>
+    </div>
+  </div>
+
+  <div class="share-strip">
+    <a href="/">Try the live demo →</a>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>Miss AI · <a href="/" style="color:rgba(0,220,185,.4);text-decoration:none">missai-hands.vercel.app</a> · Built with Claude</p>
+</div>
+
+<script>
+document.getElementById('copy-btn').addEventListener('click', async () => {
+  const text = document.getElementById('the-prompt').textContent;
+  await navigator.clipboard.writeText(text);
+  const btn = document.getElementById('copy-btn');
+  btn.textContent = 'Copied ✓';
+  btn.style.color = 'rgba(0,220,185,1)';
+  setTimeout(() => { btn.textContent = 'Copy prompt'; btn.style.color = ''; }, 2500);
+});
+</script>
+</body>
+</html>
